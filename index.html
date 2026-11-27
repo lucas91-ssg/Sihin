@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="tr">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0f766e">
+<meta name="description" content="Zihin — Türkiye ruh sağlığı platformu. Klinik tarama, kriz güvenliği ve izlem.">
+<title>Zihin — Türkiye Ruh Sağlığı Platformu</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;800&family=Source+Serif+4:wght@600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<header id="top"></header>
+<main id="main"></main>
+<nav id="nav"></nav>
+<button id="crisisFab" title="112">🆘</button>
+<div id="modal"></div>
+<div id="toast"></div>
+<script src="i18n.js"></script>
+<script src="store.js"></script>
+<script src="crisis.js"></script>
+<script src="screening.js"></script>
+<script src="clinic.js"></script>
+<script src="patient.js"></script>
+<script src="app.js"></script>
+<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
+</body>
+</html>
