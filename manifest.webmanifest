@@ -1,0 +1,9 @@
+{
+ "name":"Zihin — Türkiye Ruh Sağlığı Platformu",
+ "short_name":"Zihin",
+ "description":"Klinik tarama (PHQ-9/GAD-7), kriz protokolü ve boylamsal izlem.",
+ "start_url":"./index.html","scope":"./","display":"standalone","orientation":"portrait",
+ "background_color":"#f7faf9","theme_color":"#0f766e","lang":"tr",
+ "categories":["health","medical"],
+ "icons":[{"src":"icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any"}]
+}
