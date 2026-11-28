@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="#0d9488">
-<meta name="description" content="Zihin — Türkiye ruh sağlığı platformu. Şifreli, AI-destekli klinik tarama ve izlem.">
+<meta name="description" content="Zihin — Türkiye ruh sağlığı platformu. Şifreli, RBAC, AI-destekli klinik çalışma alanı.">
 <title>Zihin — Türkiye Ruh Sağlığı Platformu</title>
 <link rel="manifest" href="manifest.webmanifest">
 <link rel="icon" href="icon.svg" type="image/svg+xml">
@@ -14,16 +14,20 @@
 </head>
 <body>
 <header id="top"></header>
+<div id="ctl"></div>
 <main id="main"></main>
 <nav id="nav"></nav>
 <button id="crisisFab" title="112">🆘</button>
 <div id="modal"></div>
 <div id="toast"></div>
+<div id="drawer" class="drawer"></div>
 <script src="i18n.js"></script>
 <script src="store.js"></script>
 <script src="security.js"></script>
 <script src="crisis.js"></script>
 <script src="screening.js"></script>
+<script src="roles.js"></script>
+<script src="ops.js"></script>
 <script src="clinic.js"></script>
 <script src="patient.js"></script>
 <script src="ai.js"></script>
