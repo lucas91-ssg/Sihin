@@ -1,15 +1,15 @@
-/* Zihin app v3 — vault + RBAC boot, control bar, drawer, notifications */
+/* Zihin app v3.2 — defensive routing */
 Z.state={view:"gate",pid:null};
 Z.go=function(v){Z.state.view=v;Z.render();window.scrollTo(0,0);};
 Z.modal=function(h){var m=document.getElementById("modal");m.innerHTML='<div class="box">'+h+"</div>";m.classList.add("on");};
 Z.closeModal=function(){document.getElementById("modal").classList.remove("on");};
 Z.toast=function(msg){var t=document.getElementById("toast");t.textContent=msg;t.classList.add("on");setTimeout(function(){t.classList.remove("on");},2400);};
 Z.consentGate=function(cb){Z._ccb=cb;Z.modal('<h3>🔐 '+Z.t("consentT")+'</h3><p style="font-size:13px;color:var(--ink2);margin:8px 0">'+Z.t("consentBody")+'</p><div class="row" style="margin-top:12px"><button class="btn gh" data-act="consNo">'+Z.t("consentDecline")+'</button><button class="btn" data-act="consYes">'+Z.t("consentAccept")+"</button></div>");};
-Z.actions.consYes=function(){var p=Z.pat(Z.session.patientId);if(p){p.consent=true;p.consentVersion="v3";Z.save();}Z.closeModal();if(Z._ccb){var f=Z._ccb;Z._ccb=null;f();}};
+Z.actions.consYes=function(){var p=Z.pat(Z.session.patientId);if(p){p.consent=true;Z.save();}Z.closeModal();if(Z._ccb){var f=Z._ccb;Z._ccb=null;f();}};
 Z.actions.consNo=function(){Z.closeModal();};
-Z.viewGate=function(){return '<div class="hero"><h1>Zihin 🧠</h1><p>'+Z.t("tag")+'</p><div class="tags"><span>'+Z.t("t1")+'</span><span>'+Z.t("t2")+'</span><span>'+Z.t("t3")+'</span><span>'+Z.t("t4")+'</span><span class="badge ai">AI</span><span class="badge info">RBAC</span></div></div>'+
+Z.viewGate=function(){return '<div class="hero"><h1>Zihin 🧠</h1><p>'+Z.t("tag")+'</p><div class="tags"><span>'+Z.t("t1")+'</span><span>'+Z.t("t2")+'</span><span>'+Z.t("t3")+'</span><span>'+Z.t("t4")+'</span><span class="badge ai">AI</span></div></div>'+
  '<div class="card"><h2>'+Z.t("role")+'</h2><div class="row" style="margin-top:10px"><button class="btn" data-act="loginClin">🩺 '+Z.t("clin")+'</button><button class="btn gh" data-act="loginPat">🧑 '+Z.t("patient")+'</button></div><p class="disc">'+Z.t("disc")+"</p></div>";};
-Z.viewPatPick=function(){return '<div class="card"><h2>'+Z.t("patient")+' (demo)</h2><div class="list" style="margin-top:8px">'+Z.db.patients.filter(function(p){return !p.archived;}).map(function(p){return '<div class="item" data-act="pickPat" data-id="'+p.id+'"><div class="av">'+p.name[0]+'</div><div class="g"><b>'+p.name+'</b><span>'+(p.city||"")+"</span></div></div>";}).join("")+"</div></div>";};
+Z.viewPatPick=function(){return '<div class="card"><h2>'+Z.t("patient")+'</h2><div class="list" style="margin-top:8px">'+Z.db.patients.filter(function(p){return !p.archived;}).map(function(p){return '<div class="item" data-act="pickPat" data-id="'+p.id+'"><div class="av">'+p.name[0]+'</div><div class="g"><b>'+p.name+"</b><span>"+(p.city||"")+"</span></div></div>";}).join("")+"</div></div>";};
 Z.header=function(){var s=Z.session;var un=Z.ops?Z.ops.unread():0;
  return '<span class="logo">Zihin.tr</span><span class="sp"></span>'+
   (s?'<button class="chip bell" data-act="nav" data-v="notify">🔔'+(un?'<span class="dot">'+un+"</span>":"")+"</button>":"")+
@@ -22,31 +22,31 @@ Z.nav=function(){var s=Z.session;if(!s)return "";
  return items.map(function(n){return '<button data-act="nav" data-v="'+n[0]+'" class="'+(Z.state.view===n[0]?"on":"")+'"><span class="i">'+n[1]+"</span>"+n[2]+"</button>";}).join("");};
 Z.render=function(){
  if(Z.sec&&Z.sec.locked){document.getElementById("top").innerHTML="";document.getElementById("ctl").innerHTML="";document.getElementById("nav").innerHTML="";document.getElementById("main").innerHTML=Z.sec.screen();document.getElementById("drawer").className="drawer";return;}
- if(Z.db&&Z.ops)Z.ops.alerts();
+ if(Z.db&&Z.ops&&Z.ops.alerts)Z.ops.alerts();
  document.getElementById("top").innerHTML=Z.header();
  document.getElementById("ctl").innerHTML=Z.controlBar?Z.controlBar():"";
  document.body.setAttribute("data-density",Z.ui?Z.ui.density:"cozy");
  var m=document.getElementById("main"),v=Z.state.view,s=Z.session;
- if(v==="gate")m.innerHTML=Z.viewGate();
- else if(v==="loginpick")m.innerHTML=Z.loginPick();
- else if(v==="patpick")m.innerHTML=Z.viewPatPick();
- else if(v==="screening")m.innerHTML=Z.viewScreening();
- else if(v==="screenresult")m.innerHTML=Z.viewResult()+'<button class="btn gh" data-act="back">'+Z.t("home")+"</button>";
- else if(v==="notify")m.innerHTML=Z.notifyView();
- else if(v==="team")m.innerHTML=Z.teamView();
- else if(v==="security")m.innerHTML=Z.sec.view();
- else if(v==="ai")m.innerHTML=Z.ai.view();
- else if(v==="aichat")m.innerHTML=Z.ai.chatView();
- else if(!s)m.innerHTML=Z.viewGate();
- else if(s.role!=="pat"){
-  m.innerHTML=v==="cpatients"?Z.clinicPatients():v==="cpdetail"?Z.clinicPatientDetail(Z.state.pid):v==="cagenda"?Z.clinicAgenda():v==="creports"?Z.clinicReports():Z.clinicDash();
- }else{
-  m.innerHTML=v==="pmood"?Z.patientMood():v==="pex"?Z.patientEx():v==="prem"?Z.patientRem():Z.patientHome();
- }
+ try{
+  if(v==="gate")m.innerHTML=Z.viewGate();
+  else if(v==="loginpick")m.innerHTML=Z.loginPick();
+  else if(v==="patpick")m.innerHTML=Z.viewPatPick();
+  else if(v==="screening")m.innerHTML=Z.viewScreening();
+  else if(v==="screenresult")m.innerHTML=Z.viewResult()+'<button class="btn gh" data-act="back">'+Z.t("home")+"</button>";
+  else if(v==="notify")m.innerHTML=Z.notifyView();
+  else if(v==="team")m.innerHTML=Z.teamView();
+  else if(v==="security")m.innerHTML=Z.sec.view();
+  else if(v==="docs")m.innerHTML=Z.docsView?Z.docsView():Z.notifyView();
+  else if(v==="ai")m.innerHTML=Z.ai.view();
+  else if(v==="aichat")m.innerHTML=Z.ai.chatView();
+  else if(!s)m.innerHTML=Z.viewGate();
+  else if(s.role!=="pat"){m.innerHTML=v==="cpatients"?Z.clinicPatients():v==="cpdetail"?Z.clinicPatientDetail(Z.state.pid):v==="cagenda"?Z.clinicAgenda():v==="creports"?Z.clinicReports():Z.clinicDash();}
+  else{m.innerHTML=v==="pmood"?Z.patientMood():v==="pex"?Z.patientEx():v==="prem"?Z.patientRem():Z.patientHome();}
+ }catch(err){m.innerHTML='<div class="card"><h2>⚠️</h2><p style="font-size:13px;color:var(--mut)">'+String(err&&err.message||err)+'</p><button class="btn gh" data-act="nav" data-v="cdash">↺</button></div>';}
  document.getElementById("nav").innerHTML=Z.nav();
  var d=document.getElementById("drawer");
- if(Z.drawerId){d.innerHTML=Z.drawerHTML();d.className="drawer on";}else{d.className="drawer";d.innerHTML="";}
- var b=document.getElementById("pSearch");if(b)b.addEventListener("input",function(){Z.actions.pSearch(b);});
+ if(Z.drawerId&&Z.drawerHTML){d.innerHTML=Z.drawerHTML();d.className="drawer on";}else{d.className="drawer";d.innerHTML="";}
+ var b=document.getElementById("pSearch");if(b)b.addEventListener("input",function(){Z.ui.q=b.value;var box=document.getElementById("pList");if(box&&Z.patientRows)box.outerHTML=Z.patientRows(Z.filteredPatients());});
  var c=document.getElementById("chatBox");if(c)c.scrollTop=c.scrollHeight;};
 Z.actions.lang=function(){Z.lang=Z.lang==="tr"?"en":"tr";document.documentElement.lang=Z.lang;Z.render();};
 Z.actions.logout=function(){Z.setSession(null);Z.state.view="gate";Z.drawerId=null;Z.render();};
