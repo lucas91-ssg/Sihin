@@ -38,7 +38,7 @@ h1,h2,h3,.serif{font-family:'Source Serif 4',Georgia,serif;letter-spacing:-.2px}
 #ctl{position:sticky;top:54px;z-index:55;display:flex;gap:8px;align-items:center;flex-wrap:wrap;padding:8px 12px;background:color-mix(in srgb,var(--card) 90%,transparent);backdrop-filter:blur(12px);border-bottom:1px solid var(--line)}
 #ctl label{font-size:9.5px;color:var(--mut);display:flex;flex-direction:column;gap:2px;margin:0;font-weight:700;letter-spacing:.3px}
 #ctl select,#ctl input[type=number]{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:4px 10px;font-size:11.5px;color:var(--ink2);width:auto}
-#ctl .tg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--ink2);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px 10px;cursor:pointer}
+#ctl .tg{display:flex;align-items:center;gap:5px;font-size:11px;color:var(--ink2);background:var(--card);border:1px solid var(--line);border-radius:999px;padding:5px 10px;cursor:pointer}
 #ctl .tg input{width:auto;margin:0;accent-color:var(--teal)}
 #ctl .act{background:var(--grad);color:#fff;border:none;border-radius:999px;padding:6px 12px;font-size:11.5px;font-weight:700;cursor:pointer}
 #ctl .act.gh{background:var(--card);color:var(--ink2);border:1px solid var(--line)}
@@ -147,7 +147,7 @@ label.f{display:block;font-size:11.5px;color:var(--mut);margin:10px 0 4px;font-w
 <div id="toast"></div>
 <script>
 "use strict";
-/* ================= Zihin — single-file coherent app ================= */
+/* Zihin — aplicación autocontenida. Despliegue único: GitHub Pages (mismo origen). Sin referencias a otros hosts. */
 const Z={lang:localStorage.getItem("z_lang")||"tr",theme:localStorage.getItem("z_theme")||"light",
  sound:localStorage.getItem("z_sound")!=="0",notif:true,lockMin:5,density:"cozy",
  view:"vault",stack:[],pid:null,drawer:null,menu:false,sel:{},q:"",filter:"active",sort:"name",
@@ -157,7 +157,6 @@ const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;"
 const uid=p=>(p||"id")+Date.now().toString(36)+Math.random().toString(36).slice(2,6);
 const daysAgo=n=>{const d=new Date();d.setDate(d.getDate()-n);return d.toISOString().slice(0,10);};
 const fmt=iso=>new Date(iso).toLocaleDateString(Z.lang==="tr"?"tr-TR":"en-GB",{day:"2-digit",month:"short",year:"numeric"});
-/* ---------- i18n ---------- */
 const T={tr:{tag:"Türkiye Ruh Sağlığı Platformu",role:"Giriş olarak seçin",clin:"Klinisyen",pat:"Danışan / Hasta",
  dash:"Panel",patients:"Danışanlar",agenda:"Ajanda",reports:"Raporlar",ai:"AI",chat:"AI Yoldaş",notify:"Bildirimler",team:"Ekip",settings:"Ayarlar",privacy:"Gizlilik & KVKK",profile:"Profil",docs:"Hakkında",logout:"Çıkış",back:"Geri",menu:"Menü",
  heroT:"Ruh sağlığı bakımında standart, güvenlik ve süreklilik.",heroS:"PHQ-9 ve GAD-7 taraması, otomatik puanlama, kriz protokolü ve boylamsal izlem — klinisyenler için tek platformda.",
@@ -201,14 +200,12 @@ en:{tag:"Mental Health Platform for Türkiye",role:"Sign in as",clin:"Clinician"
  demo:"DEMO",demoNote:"Synthetic data · does not diagnose · not a medical device",
  sev:["Minimal","Mild","Moderate","Moderately severe","Severe"],opts:["Not at all","Several days","More than half the days","Nearly every day"]}};
 const t=k=>(T[Z.lang][k]!==undefined?T[Z.lang][k]:T.en[k]);
-/* ---------- instruments ---------- */
 const PHQ={tr:["İşlere karşı isteksizlik veya zevk alamama","Kendini mutsuz, depresif veya çaresiz hissetme","Uykuya dalmada/uykuyu sürdürmede güçlük veya aşırı uyuma","Yorgun hissetme veya enerji azlığı","İştahsızlık veya aşırı yeme","Kendini kötü hissetme; başarısızlık veya aileni hayal kırıklığına uğratma duygusu","Odaklanmada güçlük","Hareket/konuşmada belirgin yavaşlık veya huzursuzluk","Ölü olmanın daha iyi olacağı veya kendine zarar verme düşünceleri"],
 en:["Little interest or pleasure in doing things","Feeling down, depressed, or hopeless","Trouble falling/staying asleep, or sleeping too much","Feeling tired or having little energy","Poor appetite or overeating","Feeling bad about yourself — or that you are a failure","Trouble concentrating on things","Moving/speaking slowly, or being fidgety/restless","Thoughts that you would be better off dead, or of hurting yourself"]};
 const GAD={tr:["Gergin, kaygılı veya tetikte hissetme","Endişelenmeyi durduramama veya kontrol edememe","Farklı şeyler hakkında aşırı endişelenme","Gevşemede güçlük","Oturmakta zorlanacak kadar huzursuz olma","Kolayca sinirlenme veya alınganlık","Kötü bir şey olacakmış gibi korku hissetme"],
 en:["Feeling nervous, anxious, or on edge","Not being able to stop or control worrying","Worrying too much about different things","Trouble relaxing","Being so restless that it's hard to sit still","Becoming easily annoyed or irritable","Feeling afraid as if something awful might happen"]};
 const INTERP={phq:{tr:["Belirgin belirti yok; rutin izlem.","Hafif; psikoedükasyon ve izlem.","Orta; psikoterapi değerlendirmesi.","Orta-ağır; terapi + psikiyatri konsültasyonu.","Ağır; acil psikiyatri değerlendirmesi."],en:["No significant symptoms; routine monitoring.","Mild; psychoeducation and monitoring.","Moderate; psychotherapy evaluation.","Moderately severe; therapy + psychiatry consult.","Severe; urgent psychiatric evaluation."]},
 gad:{tr:["Belirgin kaygı yok.","Hafif; gevşeme ve izlem.","Orta; psikoterapi değerlendirmesi.","Orta-ağır; terapi + konsültasyon.","Ağır; acil değerlendirme."],en:["No significant anxiety.","Mild; relaxation and monitoring.","Moderate; psychotherapy evaluation.","Moderately severe; therapy + consult.","Severe; urgent evaluation."]}};
-/* ---------- crypto / vault ---------- */
 const b64=b=>btoa(String.fromCharCode(...new Uint8Array(b)));
 const unb64=s=>{const bin=atob(s);const a=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)a[i]=bin.charCodeAt(i);return a;};
 const te=new TextEncoder(),td=new TextDecoder();
@@ -230,7 +227,6 @@ async function createVault(pass){Z.key=await derive(pass);sessionStorage.setItem
 async function unlock(pass){Z.key=await derive(pass);let db;try{db=await decrypt(localStorage.getItem("z_vault"));}catch(e){Z.key=null;throw new Error("bad");}
  Z.db=db;sessionStorage.setItem("z_key",JSON.stringify(await crypto.subtle.exportKey("jwk",Z.key)));Z.locked=false;log("unlock");save();}
 function lock(){Z.key=null;Z.locked=true;sessionStorage.removeItem("z_key");Z.db=null;Z.view="vault";Z.stack=[];render();}
-/* ---------- seed ---------- */
 function seed(){
  const P=(id,name,age,g,city,ph)=>({id,name,age,gender:g,city,phone:ph,consent:true,archived:false,createdAt:daysAgo(90)});
  const patients=[P("p1","Ayşe K.",34,"K","İstanbul","05xx 111 22 33"),P("p2","Mehmet D.",41,"E","Ankara","05xx 333 44 55"),P("p3","Zeynep A.",27,"K","İzmir","05xx 555 66 77"),P("p4","Emre T.",19,"E","Bursa","05xx 777 88 99")];
@@ -249,7 +245,6 @@ function seed(){
  const team=[{id:"u1",name:"Lucas Guzmán",role:"owner",active:true},{id:"u2",name:"Dr. Elif Yılmaz",role:"admin",active:true},{id:"u3",name:"Hemşire Aylin",role:"nurse",active:true},{id:"u4",name:"Resepsiyon Burak",role:"reception",active:true},{id:"u5",name:"Denetçi Selin",role:"auditor",active:true}];
  Z.db={profile:{name:"Dr. Elif Yılmaz",title:"Uzman Klinik Psikolog",clinic:"Zihin Klinik",phone:"",email:""},patients,screenings,appointments,notes,mood,reminders,team,notifications:[],savedViews:[],patientOrder:[],invite:"ZHN-2026",audit:[]};
 }
-/* ---------- helpers ---------- */
 const pat=id=>Z.db.patients.find(p=>p.id===id);
 const scrOf=(pid,type)=>Z.db.screenings.filter(s=>s.patientId===pid&&(!type||s.type===type)).sort((a,b)=>a.date<b.date?-1:1);
 const lastScr=pid=>{const a=scrOf(pid);return a[a.length-1]||null;};
@@ -262,15 +257,12 @@ const sevLabel=(type,i)=>t("sev")[type==="gad7"&&i>3?4:i];
 const PERMS={owner:["*"],admin:["*"],clinician:["patient.view","patient.create","patient.edit","patient.archive","appt.create","appt.cancel","appt.reschedule","note.create","note.delete","screening.create","report.view","report.export","notify.view"],nurse:["patient.view","patient.edit","appt.create","appt.cancel","note.create","screening.create","notify.view"],reception:["patient.view","patient.create","patient.edit","appt.create","appt.cancel","appt.reschedule","notify.view"],auditor:["patient.view","report.view","report.export","notify.view"],patient:[]};
 const can=p=>{const r=Z.session&&Z.session.role;if(!r)return false;const s=PERMS[r]||[];return s.includes("*")||s.includes(p);};
 function guard(p){if(can(p))return true;toast("🚫 "+t("noAuth"));log("denied",p);return false;}
-/* ---------- sound ---------- */
 let AC=null;function chime(){if(!Z.sound)return;try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type="sine";o.frequency.value=880;g.gain.value=.05;o.connect(g);g.connect(AC.destination);o.start();g.gain.exponentialRampToValueAtTime(.0001,AC.currentTime+.35);o.stop(AC.currentTime+.4);}catch(e){}}
-/* ---------- toast / undo ---------- */
 let toastTimer=null;
 function toast(msg,undoLabel){const el=$("toast");el.innerHTML=esc(msg)+(undoLabel?' <button data-act="undo">'+esc(undoLabel)+"</button>":"");el.classList.add("on");clearTimeout(toastTimer);toastTimer=setTimeout(()=>el.classList.remove("on"),3500);if(undoLabel)chime();}
 function snap(){return JSON.parse(JSON.stringify(Z.db));}
 function pushUndo(label){Z.undo.push({label,snap:snap()});if(Z.undo.length>10)Z.undo.shift();}
 function doUndo(){const u=Z.undo.pop();if(!u){toast("—");return;}Z.db=u.snap;save();toast("↺ "+u.label);render();}
-/* ---------- notifications ---------- */
 function pushNotif(key,icon,msg){Z.db.notifications=Z.db.notifications||[];if(Z.db.notifications.some(n=>n.key===key))return;Z.db.notifications.unshift({id:uid("nt"),key,icon,msg,ts:new Date().toISOString(),read:false});save();chime();}
 function alerts(){const today=new Date().toISOString().slice(0,10);
  Z.db.appointments.forEach(a=>{if(a.status==="scheduled"&&a.date<today){const p=pat(a.patientId);pushNotif("ovd"+a.id,"⏰",t("overdue")+": "+(p?p.name:"")+" "+a.date);}});
@@ -278,7 +270,6 @@ function alerts(){const today=new Date().toISOString().slice(0,10);
  Z.db.screenings.forEach(s=>{if(s.crisis){const p=pat(s.patientId);pushNotif("crs"+s.id,"🚨",t("crisisFlag")+" "+(p?p.name:""));}});
  Z.db.mood.slice(0,10).forEach(m=>{if(m.mood<=2){const p=pat(m.patientId);pushNotif("mood"+m.id,"💧",t("lowMood")+": "+(p?p.name:""));}});}
 const unread=()=>(Z.db.notifications||[]).filter(n=>!n.read).length;
-/* ---------- AI (anonymized numeric only) ---------- */
 function aiFeatures(pid){const s=scrOf(pid,"phq9");const l=s[s.length-1],f=s[0];const g=scrOf(pid,"gad7");const gl=g[g.length-1];
  const m=moodOf(pid).slice(0,5);const mAvg=m.length?m.reduce((a,b)=>a+b.mood,0)/m.length:null;
  return {latest:l?l.score:null,severity:l?l.severity:null,crisis:l?!!l.crisis:false,delta:(f&&l)?f.score-l.score:null,gad:gl?gl.score:null,gadSev:gl?gl.severity:null,moodAvg:mAvg};}
@@ -303,10 +294,8 @@ function aiReply(txt){const s=txt.toLowerCase();const tr=Z.lang==="tr";
  if(/üzgün|mutsuz|depres|sad|down|depressed|lonely/.test(s))return tr?"Bu duygu gerçek ve geçici değilmiş gibi hissettirse de öyle. Bugün seni biraz iyi hissettiren tek bir şey oldu mu?":"That feeling is real, and though it feels permanent, it isn't. Was there one small thing today that felt okay?";
  if(/merhaba|selam|hello|hi/.test(s))return tr?"Merhaba 🌿 Ben Zihin yoldaşıyım; tanı koymam, dinlerim. Bugün nasılsın?":"Hello 🌿 I'm Zihin's companion; I don't diagnose, I listen. How are you today?";
  return tr?"Seni duyuyorum. Biraz daha açar mısın — ne zamandır böyle?":"I hear you. Can you tell me more — how long has this been going on?";}
-/* ---------- router ---------- */
 function go(v){if(Z.view!==v)Z.stack.push(Z.view);Z.view=v;Z.drawer=null;Z.menu=false;render();window.scrollTo(0,0);}
-function back(){const v=Z.stack.pop()||"dash";Z.view=v;Z.drawer=null;render();window.scrollTo(0,0);}
-/* ---------- charts ---------- */
+function back(){const v=Z.stack.pop();Z.view=v||(Z.session?(Z.session.role==="pat"?"phome":"dash"):"gate");Z.drawer=null;render();window.scrollTo(0,0);}
 function trendSVG(list,max){max=max||27;if(!list.length)return '<div class="empty">—</div>';
  const w=300,h=120,p=14;const pts=list.map((s,i)=>[p+i*((w-2*p)/Math.max(1,list.length-1)),h-p-(s.score/max)*(h-2*p)]);
  const line=pts.map((pt,i)=>(i?"L":"M")+pt[0].toFixed(1)+","+pt[1].toFixed(1)).join(" ");
@@ -318,14 +307,13 @@ function moodSVG(list){if(!list.length)return '<div class="empty">—</div>';con
 const SEV_COLORS=["#16a34a","#4d7c0f","#d97706","#9a3412","#dc2626"];
 function sevBars(){const counts=[0,0,0,0,0];Z.db.screenings.filter(s=>s.type==="phq9").forEach(s=>counts[s.severity]++);
  const max=Math.max(1,...counts);return counts.map((c,i)=>'<div style="display:flex;align-items:center;gap:8px;margin:5px 0;font-size:11px"><span style="width:90px">'+t("sev")[i]+'</span><div style="flex:1;height:16px;background:var(--line);border-radius:5px;overflow:hidden"><div style="height:100%;width:'+Math.round(c/max*100)+"%;background:"+SEV_COLORS[i]+'"></div></div><b style="width:24px;text-align:end">'+c+"</b></div>").join("");}
-/* ---------- views ---------- */
 function vVault(){const has=!!localStorage.getItem("z_vault");
  return '<div class="lockwrap"><div class="lockcard"><div class="ic">'+(has?"🔐":"🛡")+'</div><h2>'+(has?t("vaultLocked"):t("vaultCreate"))+'</h2><p class="sub" style="margin:8px 0 14px">'+t("vaultNote")+'</p><input type="password" id="vPass" placeholder="'+t("vaultPass")+'">'+(!has?'<input type="password" id="vPass2" placeholder="'+t("vaultPass2")+'" style="margin-top:8px">':"")+'<button class="btn" style="margin-top:12px" data-act="'+(has?"vaultOpen":"vaultCreate")+'">'+(has?"🔓 "+t("vaultOpen"):"🛡 "+t("vaultBtn"))+'</button><p class="disc" style="border:none">'+t("demoNote")+"</p></div></div>";}
 function vGate(){return '<div class="hero"><h1>Zihin 🧠</h1><p>'+t("tag")+'</p><div class="tags"><span>PHQ-9 & GAD-7</span><span>112</span><span>KVKK</span><span class="badge ai">AI</span></div></div><div class="card"><h2>'+t("role")+'</h2><div class="row" style="margin-top:10px"><button class="btn" data-act="toLogin">🩺 '+t("clin")+'</button><button class="btn gh" data-act="toPatPick">🧑 '+t("pat")+'</button></div><p class="disc">'+t("disc")+"</p></div>";}
 function vLogin(){const m=(Z.db.team||[]).filter(x=>x.active);
  return '<div class="card"><h2>🔑 '+t("signinAs")+'</h2><div class="list" style="margin-top:8px">'+m.map(x=>'<div class="item" data-act="loginMember" data-id="'+x.id+'"><div class="av">'+esc(x.name[0])+'</div><div class="g"><b>'+esc(x.name)+'</b><span>'+t(x.role)+'</span></div><span class="badge info">'+t(x.role)+"</span></div>").join("")+"</div></div>";}
 function vPatPick(){return '<div class="card"><h2>'+t("pat")+'</h2><div class="list" style="margin-top:8px">'+Z.db.patients.filter(p=>!p.archived).map(p=>'<div class="item" data-act="pickPat" data-id="'+p.id+'"><div class="av">'+esc(p.name[0])+'</div><div class="g"><b>'+esc(p.name)+'</b><span>'+esc(p.city||"")+"</span></div></div>").join("")+"</div></div>";}
-function backBtn(){return Z.stack.length?'<button class="btn gh sm backbtn" data-act="back">← '+t("back")+"</button>":"";}
+function backBtn(){return Z.stack.length&&Z.session?'<button class="btn gh sm backbtn" data-act="back">← '+t("back")+"</button>":"";}
 function kpi(v,l,c){return '<div class="kpi" style="--kc:'+c+'"><b>'+v+"</b><span>"+l+"</span></div>";}
 function vDash(){const pats=Z.db.patients.filter(p=>!p.archived);const scrs=Z.db.screenings;
  return backBtn()+'<div class="hero"><h1>'+t("heroT")+'</h1><p>'+t("heroS")+'</p><div class="tags"><span>PHQ-9 & GAD-7</span><span>112</span><span>KVKK</span><span class="badge ai">AI</span></div></div>'+
@@ -394,9 +382,8 @@ function vRem(){const pid=Z.session.patientId;
  return backBtn()+'<div class="card"><h2>⏰</h2><div class="row" style="margin-top:8px"><input id="rText" placeholder="'+t("remText")+'" style="flex:1"><input id="rTime" type="time" style="width:110px"><button class="btn sm" data-act="remAdd">+</button></div></div><div class="list">'+(remsOf(pid).map(r=>'<div class="item" style="cursor:default"><div class="av">⏰</div><div class="g"><b>'+esc(r.text)+'</b><span>'+r.time+'</span></div><button class="btn sm gh" data-act="remDel" data-id="'+r.id+'">✕</button></div>').join("")||'<div class="empty"><span class="e">⏰</span>'+t("noRem")+"</div>")+"</div>";}
 function vPatHome(){const pid=Z.session.patientId;const mine=scrOf(pid).slice().reverse();
  return backBtn()+'<div class="hero"><h1>Merhaba 👋</h1><p>'+t("heroS")+'</p></div><div class="card"><div class="row"><button class="btn" data-act="pScr" data-type="phq9">'+t("startPhq")+'</button><button class="btn gh" data-act="pScr" data-type="gad7">'+t("startGad")+'</button></div></div><div class="card"><h2>'+t("myScr")+'</h2><div class="list" style="margin-top:8px">'+(mine.map(s=>'<div class="item" style="cursor:default"><div class="g"><b>'+(s.type==="phq9"?"PHQ-9":"GAD-7")+" · "+fmt(s.date)+'</b></div><span class="badge s'+s.severity+'">'+s.score+"</span>"+(s.crisis?'<span class="badge crisis">⚠</span>':"")+"</div>").join("")||'<div class="empty"><span class="e">📋</span>'+t("noScr")+"</div>")+'</div></div><div class="card" style="border-color:var(--vio)"><h2>🤖 '+t("chatTitle")+'</h2><div class="sub">'+t("chatSub")+'</div><button class="btn vio" data-act="nav" data-v="chat">'+t("chat")+"</button></div>";}
-/* ---------- chrome ---------- */
 function header(){const s=Z.session;
- return (Z.stack.length?'<button class="icbtn" data-act="back" title="'+t("back")+'">←</button>':"")+
+ return (Z.stack.length&&s?'<button class="icbtn" data-act="back" title="'+t("back")+'">←</button>':"")+
  '<span class="logo">Zihin.tr</span><span class="demoPill">'+t("demo")+'</span><span class="sp"></span>'+
  (s?'<button class="icbtn" data-act="nav" data-v="notify" title="'+t("notify")+'">🔔'+(unread()?'<span class="dot">'+unread()+"</span>":"")+"</button>":"")+
  '<button class="icbtn" data-act="toggleSound" title="'+t("sound")+'">'+(Z.sound?"🔊":"🔇")+'</button>'+
@@ -425,7 +412,6 @@ function menu(){const s=Z.session;if(!s)return "";
  '<a data-act="logout" style="color:var(--red)"><span>⎋</span>'+t("logout")+"</a>";}
 function drawerHTML(){const p=pat(Z.drawer);if(!p)return "";const r=aiRisk(p.id);const l=lastScr(p.id);
  return '<button class="x" data-act="closeDrawer">✕</button><h2 style="margin:6px 0">'+esc(p.name)+'</h2><div class="sub">'+p.age+" · "+esc(p.city||"")+" · "+esc(p.phone||"")+'</div><div class="row" style="margin:8px 0"><span class="badge '+(p.consent?"s0":"s4")+'">KVKK '+(p.consent?"✓":"✗")+'</span><span class="badge '+(p.archived?"warn":"info")+'">'+(p.archived?t("archived"):t("activeF"))+"</span>"+(l?'<span class="badge s'+l.severity+'">'+(l.type==="phq9"?"PHQ ":"GAD ")+l.score+"</span>":"")+'</div><div class="gauge" style="--p:'+r.score+';--gc:'+(r.score>=70?"#dc2626":r.score>=40?"#d97706":"#16a34a")+';width:90px;height:90px"><b style="font-size:20px">'+r.score+'</b></div><div class="sub" style="text-align:center">'+r.level+'</div><h3 style="margin:12px 0 6px">'+t("edit")+'</h3><div class="row">'+(can("screening.create")?'<button class="btn sm" data-act="newScr" data-id="'+p.id+'" data-type="phq9">+ PHQ-9</button>':"")+(can("patient.edit")?'<button class="btn sm gh" data-act="editPat" data-id="'+p.id+'">✎</button>':"")+(can("patient.archive")?'<button class="btn sm gh" data-act="archPat" data-id="'+p.id+'">'+(p.archived?"↺":"🗄")+"</button>":"")+(can("patient.delete")?'<button class="btn sm red" data-act="delPat" data-id="'+p.id+'">🗑</button>':"")+'<button class="btn sm gh" data-act="openPat" data-id="'+p.id+'">→</button></div>'; }
-/* ---------- render ---------- */
 function render(){
  document.documentElement.setAttribute("data-theme",Z.theme);document.documentElement.lang=Z.lang;document.body.setAttribute("data-density",Z.density);
  if(Z.locked){$("top").innerHTML='<span class="logo">Zihin.tr</span><span class="sp"></span><button class="icbtn" data-act="toggleTheme">'+(Z.theme==="light"?"🌙":"☀️")+'</button><button class="icbtn" data-act="toggleLang">'+t("lang")+'</button>';$("ctl").innerHTML="";$("nav").innerHTML="";$("menu").className="menu";$("drawer").className="drawer";$("main").innerHTML=vVault();return;}
@@ -433,23 +419,28 @@ function render(){
  $("top").innerHTML=header();$("ctl").innerHTML=controlBar();$("nav").innerHTML=nav();
  $("menu").innerHTML=menu();$("menu").className="menu"+(Z.menu?" on":"");
  const v=Z.view,s=Z.session;let html="";
- if(!s)html=vGate();
- else if(v==="login")html=vLogin();else if(v==="patpick")html=vPatPick();
- else if(v==="screen")html=vScreen();else if(v==="result")html=vResult();
- else if(v==="notify")html=vNotify();else if(v==="team")html=vTeam();else if(v==="settings")html=vSettings();
- else if(v==="privacy")html=vPrivacy();else if(v==="profile")html=vProfile();else if(v==="docs")html=vDocs();
- else if(v==="ai")html=vAI();else if(v==="chat")html=vChat();
+ if(v==="login"&&Z.db)html=vLogin();
+ else if(v==="patpick"&&Z.db)html=vPatPick();
+ else if(!s||!Z.db)html=vGate();
+ else if(v==="screen")html=vScreen();
+ else if(v==="result")html=vResult();
+ else if(v==="notify")html=vNotify();
+ else if(v==="team")html=vTeam();
+ else if(v==="settings")html=vSettings();
+ else if(v==="privacy")html=vPrivacy();
+ else if(v==="profile")html=vProfile();
+ else if(v==="docs")html=vDocs();
+ else if(v==="ai")html=vAI();
+ else if(v==="chat")html=vChat();
  else if(s.role==="pat"){html=v==="mood"?vMood():v==="ex"?vEx():v==="rem"?vRem():vPatHome();}
  else{html=v==="patients"?vPatients():v==="patient"?vPatient():v==="agenda"?vAgenda():v==="reports"?vReports():vDash();}
  $("main").innerHTML=html;
  const d=$("drawer");if(Z.drawer){d.innerHTML=drawerHTML();d.className="drawer on";}else{d.className="drawer";d.innerHTML="";}
  const b=$("pSearch");if(b)b.addEventListener("input",()=>{Z.q=b.value;const box=$("pList");if(box)box.outerHTML=patientRows(filteredPatients());});
  const c=$("chatBox");if(c)c.scrollTop=c.scrollHeight;}
-/* ---------- modal ---------- */
 function modal(h){$("modal").innerHTML='<div class="box">'+h+"</div>";$("modal").classList.add("on");}
 function closeModal(){$("modal").classList.remove("on");}
 function showCrisis(){modal('<div class="crisisBox" style="margin:0"><h3>🆘 '+t("crisisT")+'</h3><p>'+t("crisisD")+'</p><div class="num">📞 112</div><a class="btn red" href="tel:112" style="margin-bottom:8px">'+t("crisisCall")+'</a><button class="btn gh" data-act="closeModal">'+t("crisisSafe")+'</button><p class="disc" style="border:none;margin-top:10px">'+t("crisisNote")+"</p></div>");}
-/* ---------- actions ---------- */
 const A={};
 A.back=back;A.menu=()=>{Z.menu=!Z.menu;render();};A.closeDrawer=()=>{Z.drawer=null;render();};A.closeModal=closeModal;
 A.nav=el=>{go(el.dataset.v);};
@@ -463,7 +454,7 @@ A.setDensity=el=>{Z.density=el.dataset.v;render();};
 A.setLock=el=>{Z.lockMin=+el.value||5;};
 A.resetUi=()=>{Z.q="";Z.filter="active";Z.sort="name";Z.sel={};Z.density="cozy";render();};
 A.undo=doUndo;
-A.toLogin=()=>go("login");A.toPatPick=()=>go("patpick");
+A.toLogin=()=>{Z.stack=[];go("login");};A.toPatPick=()=>{Z.stack=[];go("patpick");};
 A.loginMember=el=>{const x=Z.db.team.find(u=>u.id===el.dataset.id);if(!x||!x.active){toast(t("noAuth"));return;}setSession({role:x.role,userId:x.id,name:x.name});log("login",x.name);Z.stack=[];go("dash");};
 A.pickPat=el=>{setSession({role:"pat",patientId:el.dataset.id});Z.stack=[];go("phome");};
 A.logout=()=>{setSession(null);Z.stack=[];Z.view="gate";lock();};
@@ -472,8 +463,8 @@ A.confirmDelete=()=>{localStorage.removeItem("z_vault");localStorage.removeItem(
 A.exportMy=()=>{const blob=new Blob([JSON.stringify(Z.db,null,2)],{type:"application/json"});const a=document.createElement("a");a.href=URL.createObjectURL(blob);a.download="zihin-my-data.json";a.click();log("kvkk_export");};
 A.resetDemo=()=>{if(confirm(t("resetDemo")+"?")){Z.db=null;seed();save();Z.stack=[];render();}};
 A.saveProfile=()=>{Z.db.profile={name:$("pfName").value,title:$("pfTitle").value,clinic:$("pfClinic").value,phone:$("pfPhone").value,email:$("pfEmail").value};save();toast(t("saved"));render();};
-A.vaultCreate=async()=>{const p=$("vPass").value,p2=$("vPass2").value;if(p.length<6){toast("Min 6");return;}if(p!==p2){toast("≠");return;}await createVault(p);toast("🛡");Z.view="gate";render();};
-A.vaultOpen=async()=>{try{await unlock($("vPass").value);toast("🔓");Z.view=Z.session?(Z.session.role==="pat"?"phome":"dash"):"gate";render();}catch(e){toast("✗");}};
+A.vaultCreate=async()=>{const p=$("vPass").value,p2=$("vPass2").value;if(p.length<6){toast("Min 6");return;}if(p!==p2){toast("≠");return;}await createVault(p);toast("🛡");Z.stack=[];Z.view="gate";render();};
+A.vaultOpen=async()=>{try{await unlock($("vPass").value);toast("🔓");Z.stack=[];Z.view=Z.session?(Z.session.role==="pat"?"phome":"dash"):"gate";render();}catch(e){toast("✗");}};
 A.sel=el=>{Z.sel[el.dataset.id]=el.checked;render();};
 A.bulkClear=()=>{Z.sel={};render();};
 A.bulkArchive=()=>{if(!guard("patient.archive"))return;pushUndo(t("archived"));Object.keys(Z.sel).forEach(id=>{if(Z.sel[id]){const p=pat(id);if(p)p.archived=true;}});save();Z.sel={};toast(t("archived"),t("undo"));render();};
@@ -519,22 +510,18 @@ A.remAdd=()=>{const txt=$("rText").value.trim();if(!txt)return;Z.db.reminders.pu
 A.remDel=el=>{Z.db.reminders=Z.db.reminders.filter(r=>r.id!==el.dataset.id);save();render();};
 A.brStart=()=>{const c=$("brCircle");if(!c||Z.br)return;const ph=[[t("in_"),4,1.25],[t("hold"),7,1.25],[t("out"),8,.8]];let i=0;(function step(){const p=ph[i%3];c.textContent=p[0];c.style.transform="scale("+p[2]+")";Z.br=setTimeout(()=>{i++;step();},p[1]*1000);})();};
 A.brStop=()=>{clearTimeout(Z.br);Z.br=null;const c=$("brCircle");if(c){c.textContent="—";c.style.transform="scale(1)";}};
-/* ---------- global listeners ---------- */
 document.addEventListener("click",e=>{const a=e.target.closest("[data-act]");if(!a)return;const f=A[a.dataset.act];if(f)f(a,e);});
 document.addEventListener("change",e=>{const u=e.target.dataset.ui;if(u){if(u==="lock"){Z.lockMin=+e.target.value||5;return;}if(u==="sound"){Z.sound=e.target.checked;localStorage.setItem("z_sound",Z.sound?"1":"0");render();return;}Z[u]=e.target.value;render();return;}
  const tr=e.target.closest("[data-act=tmRole]");if(tr){if(!(Z.session.role==="owner"||Z.session.role==="admin"))return;const x=Z.db.team.find(u=>u.id===tr.dataset.id);x.role=tr.value;save();render();}});
 $("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal();});
 document.addEventListener("pointerdown",e=>{const b=e.target.closest(".btn,.icbtn,.opt");if(!b)return;const r=b.getBoundingClientRect();const s=document.createElement("span");s.className="ripple";const d=Math.max(r.width,r.height);s.style.width=s.style.height=d+"px";s.style.left=(e.clientX-r.left-d/2)+"px";s.style.top=(e.clientY-r.top-d/2)+"px";b.appendChild(s);setTimeout(()=>s.remove(),600);});
-/* drag reorder */
 let dragId=null;
 document.addEventListener("dragstart",e=>{const it=e.target.closest("[data-drag]");if(!it)return;dragId=it.dataset.drag;it.classList.add("dragging");e.dataTransfer.effectAllowed="move";});
 document.addEventListener("dragend",e=>{const it=e.target.closest("[data-drag]");if(it)it.classList.remove("dragging");document.querySelectorAll(".dragover").forEach(x=>x.classList.remove("dragover"));});
 document.addEventListener("dragover",e=>{const it=e.target.closest("[data-drag]");if(!it||!dragId)return;e.preventDefault();it.classList.add("dragover");});
 document.addEventListener("drop",e=>{const it=e.target.closest("[data-drag]");if(!it||!dragId)return;e.preventDefault();const ids=filteredPatients().map(p=>p.id);const from=ids.indexOf(dragId),to=ids.indexOf(it.dataset.drag);if(from<0||to<0)return;ids.splice(to,0,ids.splice(from,1)[0]);Z.db.patientOrder=ids;save();dragId=null;render();});
-/* auto-lock */
 let lastAct=Date.now();["click","keydown","touchstart"].forEach(ev=>document.addEventListener(ev,()=>lastAct=Date.now(),true));
 setInterval(()=>{if(!Z.locked&&Date.now()-lastAct>Z.lockMin*60000)lock();},10000);
-/* boot */
 (async()=>{await boot();render();})();
 </script>
 <script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
