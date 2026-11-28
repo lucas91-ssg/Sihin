@@ -1,21 +1,44 @@
-# Zihin 🧠 — Türkiye Ruh Sağlığı Platformu
+# Zihin 🧠 — Mental Health Platform for Türkiye (DEMO)
 
-Klinik ruh sağlığı platformu: standart tarama (PHQ-9 / GAD-7), otomatik puanlama,
-kriz güvenlik protokolü (112), boylamsal izlem, klinisyen paneli ve hasta portalı.
-TR / EN. **Tanı koymaz; klinisyeni destekler.**
+> **🧪 DEMO · SYNTHETIC DATA.** Does not diagnose; not a medical device. Do not enter real patient data.
+> No real-world use until clinical validation and KVKK / medical-device conformity are assessed by qualified specialists.
 
-## Çalıştırma
-1. Bu klasörü bir GitHub repo'suna at ve **Settings → Pages → Deploy from branch (main)** yap.
-2. Aç: `https://KULLANICI.github.io/REPO/`
-3. Giriş: **Klinisyen** (demo doktor) veya **Danışan** (demo hasta seç).
+## What it is
+Clinician workspace with standardized screening (PHQ-9 / GAD-7), automatic scoring, crisis protocol (112),
+longitudinal tracking, RBAC team management, encrypted on-device storage and explainable AI support. TR / EN.
 
-## KVKK / Güvenlik (demo)
-- Tüm veriler **yalnızca cihazda** (localStorage). Hiçbir sunucuya gönderilmez.
-- Onam (consent) olmadan tarama yapılmaz.
-- Üretim sürümünde KVKK-uyumlu, şifreli bir backend zorunludur.
+## Run
+1. Enable GitHub Pages (Settings → Pages → main).
+2. Open `https://USER.github.io/zihin/`
+3. Create vault passphrase → pick team member + role → work.
 
-## Dosyalar
-index.html · styles.css · i18n.js · store.js · screening.js · crisis.js · clinic.js · patient.js · app.js · manifest.webmanifest · sw.js · icon.svg
+## Demo walkthrough (with screenshots)
+Place images under `docs/screens/` and match the steps:
+1. `01-vault.png` — vault creation / encryption.
+2. `02-team.png` — team & role selection (RBAC).
+3. `03-patients.png` — patient list: search / filter / sort / drag / bulk-select.
+4. `04-screening.png` — PHQ-9 administration and auto scoring.
+5. `05-crisis.png` — positive item 9 → 112 crisis screen.
+6. `06-ai.png` — AI risk + draft clinical summary (clinician approval).
+7. `07-notify.png` — notification center and alerts.
+8. `08-docs.png` — clinical & safety documentation.
+In-app tour: **📚 Docs → Replay walkthrough**. Turkish version: `README.tr.md`.
 
-## Klinik uyarı
-Bu yazılım bir tıbbi cihaz değildir; tarama ve izlem amaçlıdır. Kriz durumunda 112.
+## Security architecture
+- AES-256-GCM, PBKDF2 150k, on-device; no server.
+- Auto-lock (default 5 min), audit trail (200 events).
+- RBAC: owner / admin / clinician / nurse / reception / auditor / patient.
+- Unauthorized action → `denied` log. KVKK: export / delete-all.
+
+## Retention & deletion
+Data stays encrypted on-device until the user deletes it. "Delete all" destroys vault + key. No backups.
+
+## AI: how & limits
+Rule-based, explainable risk (PHQ-9 item 9, severity, trend, GAD-7, mood).
+Clinical summary is a DRAFT; enters the record only after clinician edit/approval.
+Patient companion escalates to 112 on crisis keywords; never stores chat. Does not diagnose.
+
+## Limitations & roadmap
+Unvalidated prototype. Next: review screening/scoring/crisis flows with Turkish mental-health
+professionals, test with synthetic data, then KVKK and medical-device regulation assessment
+by qualified specialists.
