@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://lucas91-ssg.github.io/Sihin/sitemap.xml
