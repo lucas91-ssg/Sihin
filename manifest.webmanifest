@@ -1,14 +1,17 @@
 {
+  "id": "./index.html",
   "name": "Zihin — Türkiye Ruh Sağlığı Platformu",
   "short_name": "Zihin",
-  "description": "Klinik tarama (PHQ-9/GAD-7), kriz protokolü, RBAC ve şifreli cihaz-içi izlem. DEMO.",
+  "description": "Klinik tarama (PHQ-9/GAD-7), 112 kriz protokolü, RBAC ve AES-256 cihaz-içi şifreli izlem. KVKK uyumlu mimari. DEMO · sentetik veri.",
   "start_url": "./index.html",
   "scope": "./",
   "display": "standalone",
+  "display_override": ["standalone", "minimal-ui"],
   "orientation": "portrait",
   "background_color": "#f6faf9",
   "theme_color": "#0d9488",
   "lang": "tr",
+  "dir": "ltr",
   "categories": ["health", "medical", "productivity"],
   "icons": [
     { "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" },
