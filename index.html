@@ -125,6 +125,7 @@ h1,h2,h3,.serif{font-family:Georgia,'Times New Roman',serif;letter-spacing:-.2px
 table{width:100%;border-collapse:collapse;font-size:12.5px;min-width:420px}
 th{text-align:start;font-size:10.5px;color:var(--mut);text-transform:uppercase;letter-spacing:.4px;padding:6px 8px;border-bottom:1px solid var(--line)}
 td{padding:8px;border-bottom:1px solid var(--line);vertical-align:top}
+.twrap td:last-child,.twrap th:last-child{position:sticky;right:0;background:var(--card);box-shadow:-6px 0 8px -6px rgba(0,0,0,.3);white-space:nowrap}
 input,select,textarea{width:100%;border:1px solid var(--line);border-radius:12px;background:var(--card);padding:10px 12px;font-size:13.5px;font-family:inherit;color:var(--ink)}
 input:focus,select:focus,textarea:focus{outline:none;border-color:var(--teal);box-shadow:0 0 0 4px rgba(13,148,136,.14)}
 label.f{display:block;font-size:11.5px;color:var(--mut);margin:10px 0 4px;font-weight:600}
@@ -185,7 +186,6 @@ label.f{display:block;font-size:11.5px;color:var(--mut);margin:10px 0 4px;font-w
 <div id="toast" role="status" aria-live="polite"></div>
 <script>
 "use strict";
-/* Zihin — self-contained. Zero external requests: no server, no third-party fonts, no analytics. KVKK / GDPR aligned. */
 const HAS_CRYPTO=!!(window.crypto&&window.crypto.subtle);
 const mode=()=>localStorage.getItem("z_mode")||"demo";
 const Z={lang:localStorage.getItem("z_lang")||"tr",theme:localStorage.getItem("z_theme")||"light",
@@ -317,12 +317,14 @@ function toast(msg,undoLabel){const el=$("toast");el.innerHTML=esc(msg)+(undoLab
 function snap(){return JSON.parse(JSON.stringify(Z.db));}
 function pushUndo(label){Z.undo.push({label,snap:snap()});if(Z.undo.length>10)Z.undo.shift();}
 function doUndo(){const u=Z.undo.pop();if(!u){toast("—");return;}Z.db=u.snap;save();toast("↺ "+u.label);render();}
-function pushNotif(key,icon,msg){Z.db.notifications=Z.db.notifications||[];if(Z.db.notifications.some(n=>n.key===key))return;Z.db.notifications.unshift({id:uid("nt"),key,icon,msg,ts:new Date().toISOString(),read:false});save();chime();}
+function pushNotif(key,icon,k,d){Z.db.notifications=Z.db.notifications||[];if(Z.db.notifications.some(n=>n.key===key))return;Z.db.notifications.unshift({id:uid("nt"),key,icon,k,d:d||"",ts:new Date().toISOString(),read:false});save();chime();}
+const nText=n=>n.msg?n.msg:(t(n.k||"")+(n.d?": "+n.d:""));
+const nWhen=ts=>new Date(ts).toLocaleString(Z.lang==="tr"?"tr-TR":"en-GB",{dateStyle:"medium",timeStyle:"short"});
 function alerts(){const today=new Date().toISOString().slice(0,10);
- Z.db.appointments.forEach(a=>{if(a.status==="scheduled"&&a.date<today){const p=pat(a.patientId);pushNotif("ovd"+a.id,"⏰",t("overdue")+": "+(p?p.name:"")+" "+a.date);}});
- Z.db.patients.forEach(p=>{if(!p.consent&&!p.archived)pushNotif("cns"+p.id,"📝",t("consentMissing")+": "+p.name);});
- Z.db.screenings.forEach(s=>{if(s.crisis){const p=pat(s.patientId);pushNotif("crs"+s.id,"🚨",t("crisisFlag")+" "+(p?p.name:""));}});
- Z.db.mood.slice(0,10).forEach(m=>{if(m.mood<=2){const p=pat(m.patientId);pushNotif("mood"+m.id,"💧",t("lowMood")+": "+(p?p.name:""));}});}
+ Z.db.appointments.forEach(a=>{if(a.status==="scheduled"&&a.date<today){const p=pat(a.patientId);pushNotif("ovd"+a.id,"⏰","overdue",(p?p.name:"")+" "+fmt(a.date));}});
+ Z.db.patients.forEach(p=>{if(!p.consent&&!p.archived)pushNotif("cns"+p.id,"📝","consentMissing",p.name);});
+ Z.db.screenings.forEach(s=>{if(s.crisis){const p=pat(s.patientId);pushNotif("crs"+s.id,"🚨","crisisFlag",p?p.name:"");}});
+ Z.db.mood.slice(0,10).forEach(m=>{if(m.mood<=2){const p=pat(m.patientId);pushNotif("mood"+m.id,"💧","lowMood",p?p.name:"");}});}
 const unread=()=>(Z.db.notifications||[]).filter(n=>!n.read).length;
 function aiFeatures(pid){const s=scrOf(pid,"phq9");const l=s[s.length-1],f=s[0];const g=scrOf(pid,"gad7");const gl=g[g.length-1];
  const m=moodOf(pid).slice(0,5);const mAvg=m.length?m.reduce((a,b)=>a+b.mood,0)/m.length:null;
@@ -372,7 +374,7 @@ function kpi(v,l,c){return '<div class="kpi" style="--kc:'+c+'"><b>'+v+"</b><spa
 function vDash(){const pats=Z.db.patients.filter(p=>!p.archived);const scrs=Z.db.screenings;
  return backBtn()+'<div class="hero"><h1>'+t("heroT")+'</h1><p>'+t("heroS")+'</p><div class="tags"><span>PHQ-9 & GAD-7</span><span>112</span><span>KVKK</span><span class="badge ai">AI</span></div></div>'+
  '<div class="kpis">'+kpi(pats.length,t("patients"),"#0d9488")+kpi(scrs.filter(s=>s.date>=daysAgo(30)).length,t("scrN")+" 30g","#2dd4bf")+kpi(scrs.filter(s=>s.crisis).length,t("crisisN"),"#dc2626")+kpi(Z.db.appointments.filter(a=>a.status==="scheduled").length,t("agenda"),"#d97706")+kpi(unread(),t("notify"),"#7c6cf0")+"</div>"+
- '<div class="card"><h2>'+t("alerts")+'</h2><div class="list">'+((Z.db.notifications||[]).filter(n=>!n.read).slice(0,4).map(n=>'<div class="notif unread"><span>'+n.icon+'</span><div style="flex:1"><b style="font-size:13px">'+esc(n.msg)+'</b></div></div>').join("")||'<div class="empty">—</div>')+"</div></div>"+
+ '<div class="card"><h2>'+t("alerts")+'</h2><div class="list">'+((Z.db.notifications||[]).filter(n=>!n.read).slice(0,4).map(n=>'<div class="notif unread"><span>'+n.icon+'</span><div style="flex:1"><b style="font-size:13px">'+esc(nText(n))+'</b></div></div>').join("")||'<div class="empty">—</div>')+"</div></div>"+
  '<div class="card"><h2>'+t("patients")+'</h2>'+patientRows(pats.slice(0,5))+"</div>";}
 function filteredPatients(){const q=Z.q.toLowerCase();let list=Z.db.patients.filter(p=>{if(Z.filter==="active"&&p.archived)return false;if(Z.filter==="archived"&&!p.archived)return false;return !q||p.name.toLowerCase().includes(q)||(p.city||"").toLowerCase().includes(q);});
  if(Z.sort==="name")list.sort((a,b)=>a.name.localeCompare(b.name));
@@ -409,7 +411,7 @@ function vAI(){const rows=Z.db.patients.map(p=>({p,r:aiRisk(p.id)})).sort((a,b)=
 function vChat(){if(!Z.chat.length)Z.chat=[{me:false,t:Z.lang==="tr"?"Merhaba 🌿 Ben Zihin yoldaşıyım; tanı koymam, dinlerim. Bugün nasılsın?":"Hello 🌿 I'm Zihin's companion; I don't diagnose, I listen. How are you today?"}];
  return backBtn()+'<div class="card"><h2>🤖 '+t("chatTitle")+'</h2><div class="aibanner">🤖 '+t("aiTransparency")+'</div><div class="sub">'+t("chatSub")+'</div><div class="chat" id="chatBox">'+Z.chat.map(m=>'<div class="msg '+(m.me?"me":"ai")+'">'+esc(m.t)+"</div>").join("")+'</div><div class="row" style="margin-top:10px"><input id="chatIn" placeholder="…" aria-label="message"><button class="btn sm" data-act="chatSend">➤</button></div><p class="disc">'+t("crisisNote")+"</p></div>";}
 function vNotify(){const n=Z.db.notifications||[];
- return backBtn()+'<div class="card"><div class="row" style="align-items:center"><h2 style="flex:1">🔔 '+t("notify")+'</h2><button class="btn sm gh" data-act="ntRead">'+t("markRead")+'</button><button class="btn sm red" data-act="ntClear">'+t("clearAll")+'</button></div></div><div class="list">'+(n.map(x=>'<div class="notif'+(x.read?"":" unread")+'"><span>'+x.icon+'</span><div style="flex:1"><b style="font-size:13px">'+esc(x.msg)+'</b><div class="sub" style="margin:2px 0 0">'+new Date(x.ts).toLocaleString()+'</div></div>'+(x.read?"":'<button class="btn sm gh" data-act="ntOne" data-id="'+x.id+'">✓</button>')+"</div>").join("")||'<div class="empty"><span class="e">🔔</span>'+t("noNotify")+"</div>")+"</div>";}
+ return backBtn()+'<div class="card"><div class="row" style="align-items:center"><h2 style="flex:1">🔔 '+t("notify")+'</h2><button class="btn sm gh" data-act="ntRead">'+t("markRead")+'</button><button class="btn sm red" data-act="ntClear">'+t("clearAll")+'</button></div></div><div class="list">'+(n.map(x=>'<div class="notif'+(x.read?"":" unread")+'"><span>'+x.icon+'</span><div style="flex:1"><b style="font-size:13px">'+esc(nText(x))+'</b><div class="sub" style="margin:2px 0 0">'+nWhen(x.ts)+'</div></div>'+(x.read?"":'<button class="btn sm gh" data-act="ntOne" data-id="'+x.id+'">✓</button>')+"</div>").join("")||'<div class="empty"><span class="e">🔔</span>'+t("noNotify")+"</div>")+"</div>";}
 function vTeam(){const m=Z.db.team||[];const admin=Z.session.role==="owner"||Z.session.role==="admin";
  return backBtn()+'<div class="card"><h2>🔑 '+t("team")+'</h2><div class="sub">'+t("invite")+': <b style="font-family:monospace">'+esc(Z.db.invite)+'</b></div>'+(admin?'<div class="row" style="margin-bottom:10px"><input id="tmName" placeholder="'+t("members")+'" style="flex:1"><select id="tmRole" style="width:130px">'+["clinician","nurse","reception","auditor","admin"].map(r=>'<option value="'+r+'">'+t(r)+"</option>").join("")+'</select><button class="btn sm" data-act="tmAdd">+ '+t("addMember")+"</button></div>":"")+'<div class="twrap"><table><tr><th>'+t("members")+'</th><th>'+t("roleL")+'</th><th>'+t("active")+'</th><th></th></tr>'+m.map(x=>"<tr><td><b>"+esc(x.name)+"</b></td><td>"+(admin&&x.role!=="owner"?'<select data-act="tmRole" data-id="'+x.id+'">'+["admin","clinician","nurse","reception","auditor"].map(r=>'<option value="'+r+'"'+(x.role===r?" selected":"")+">"+t(r)+"</option>").join("")+"</select>":t(x.role))+'</td><td><span class="badge '+(x.active?"s0":"s4")+'">'+(x.active?t("active"):t("revoked"))+"</span></td><td>"+(admin&&x.role!=="owner"?'<button class="btn sm '+(x.active?"red":"gh")+'" data-act="tmRevoke" data-id="'+x.id+'">'+(x.active?t("revoke"):"↺")+"</button>":"")+"</td></tr>").join("")+"</table></div></div>";}
 function vSettings(){return backBtn()+'<div class="card"><h2>⚙️ '+t("settingsT")+'</h2><label class="f">'+t("lang")+'</label><div class="row"><button class="btn '+(Z.lang==="tr"?"":"gh")+'" data-act="setLang" data-v="tr">TR</button><button class="btn '+(Z.lang==="en"?"":"gh")+'" data-act="setLang" data-v="en">EN</button></div><label class="f">'+t("theme")+'</label><div class="row"><button class="btn '+(Z.theme==="light"?"":"gh")+'" data-act="setTheme" data-v="light">☀️</button><button class="btn '+(Z.theme==="dark"?"":"gh")+'" data-act="setTheme" data-v="dark">🌙</button></div><label class="f">'+t("density")+'</label><div class="row"><button class="btn '+(Z.density==="cozy"?"":"gh")+'" data-act="setDensity" data-v="cozy">'+t("cozy")+'</button><button class="btn '+(Z.density==="compact"?"":"gh")+'" data-act="setDensity" data-v="compact">'+t("compact")+'</button></div><label class="f">'+t("sound")+'</label><div class="row"><button class="btn '+(Z.sound?"":"gh")+'" data-act="setSound" data-v="1">🔊</button><button class="btn '+(!Z.sound?"":"gh")+'" data-act="setSound" data-v="0">🔇</button></div><label class="f">'+t("lockMin")+'</label><input type="number" min="1" max="60" value="'+Z.lockMin+'" data-ui="lock"></div>'+
@@ -446,7 +448,7 @@ function vPrivacy(){const tr=Z.lang==="tr";
  return backBtn()+'<div class="card"><h2>📜 '+t("privacyT")+'</h2>'+sec.map(s=>'<p style="font-size:13px;color:var(--ink2);margin:8px 0">• '+s+"</p>").join("")+'<p class="disc">'+t("demoNote")+"</p></div>";}
 function vProfile(){const s=Z.session;const pr=Z.db.profile||{};
  if(s.role==="pat"){const p=pat(s.patientId);return backBtn()+'<div class="card"><h2>👤 '+t("profileT")+'</h2><div class="item" style="cursor:default"><div class="av">'+esc(p.name[0])+'</div><div class="g"><b>'+esc(p.name)+'</b><span>'+p.age+" · "+esc(p.city||"")+'</span></div></div><div class="row" style="margin-top:10px"><button class="btn gh" data-act="editSelf">✎ '+t("selfEdit")+'</button><button class="btn gh" data-act="logout">⎋ '+t("logout")+'</button></div><div class="row" style="margin-top:8px"><button class="btn red" data-act="deleteAcc">🗑 '+t("deleteOwnT")+"</button></div></div>";}
- return backBtn()+'<div class="card"><h2>👤 '+t("profileT")+'</h2><label class="f">'+t("name")+'</label><input id="pfName" value="'+esc(pr.name||s.name||"")+'"><label class="f">Title</label><input id="pfTitle" value="'+esc(pr.title||"")+'"><label class="f">Clinic</label><input id="pfClinic" value="'+esc(pr.clinic||"")+'"><label class="f">'+t("phone")+'</label><input id="pfPhone" value="'+esc(pr.phone||"")+'"><label class="f">Email</label><input id="pfEmail" value="'+esc(pr.email||"")+'"><button class="btn" style="margin-top:12px" data-act="saveProfile">'+t("save")+'</button><div class="row" style="margin-top:8px"><button class="btn gh" data-act="logout">⎋ '+t("logout")+'</button><button class="btn red" data-act="deleteAcc">🗑 '+t("deleteAcc")+"</button></div></div>";}
+ return backBtn()+'<div class="card"><h2>👤 '+t("profileT")+'</h2><div class="sub">'+(Z.lang==="tr"?"Klinik profili (tüm ekip için ortaktır)":"Clinic profile (shared by the whole team)")+'</div><label class="f">'+t("name")+'</label><input id="pfName" value="'+esc(pr.name||s.name||"")+'"><label class="f">Title</label><input id="pfTitle" value="'+esc(pr.title||"")+'"><label class="f">Clinic</label><input id="pfClinic" value="'+esc(pr.clinic||"")+'"><label class="f">'+t("phone")+'</label><input id="pfPhone" value="'+esc(pr.phone||"")+'"><label class="f">Email</label><input id="pfEmail" value="'+esc(pr.email||"")+'"><button class="btn" style="margin-top:12px" data-act="saveProfile">'+t("save")+'</button><div class="row" style="margin-top:8px"><button class="btn gh" data-act="logout">⎋ '+t("logout")+'</button><button class="btn red" data-act="deleteAcc">🗑 '+t("deleteAcc")+"</button></div></div>";}
 function vDocs(){const tr=Z.lang==="tr";
  return backBtn()+'<div class="card"><h2>📚 '+t("docsT")+'</h2><p style="font-size:13px;color:var(--ink2)">'+(tr?"Zihin, klinisyenler için standart tarama (PHQ-9/GAD-7), otomatik puanlama, kriz protokolü (112), boylamsal izlem, RBAC ekip, şifreli cihaz-içi depolama ve açıklanabilir AI destekli çalışma alanıdır. TR/EN.":"Zihin is a clinician workspace with standardized screening (PHQ-9/GAD-7), automatic scoring, crisis protocol (112), longitudinal tracking, RBAC team, encrypted on-device storage and explainable AI. TR/EN.")+'</p><p class="disc">'+t("demoNote")+'</p></div><div class="card"><h2>🎬 Demo</h2><ol style="font-size:13px;color:var(--ink2);padding-left:18px">'+(tr?["Rol seç (Klinisyen / Danışan)","Danışan ara / filtre / sırala / sürükle","PHQ-9 uygula → otomatik puan","Madde 9 + → 112 kriz","AI risk + taslak (hekim onayı)","Bildirimler / ayarlar / gizlilik","Üretim modu: Ayarlar → parola ile gerçek şifreleme"]:["Pick role (Clinician / Client)","Search / filter / sort / drag clients","Run PHQ-9 → auto score","Item 9 + → 112 crisis","AI risk + draft (clinician approval)","Notifications / settings / privacy","Production mode: Settings → real encryption with passphrase"]).map(s=>"<li>"+s+"</li>").join("")+"</ol></div>";}
 function vScreen(){const d=Z.draft;if(!d)return "";const qs=d.type==="phq9"?PHQ[Z.lang]:GAD[Z.lang];const done=d.answers.filter(a=>a!=null).length;
@@ -466,7 +468,7 @@ function header(){const s=Z.session;
  return (Z.stack.length&&s?'<button class="icbtn" data-act="back" title="'+t("back")+'">←</button>':"")+
  '<span class="logo">Zihin.tr</span><span class="demoPill">'+(mode()==="prod"?"KVKK":t("demo"))+'</span><span class="sp"></span>'+
  (s?'<button class="icbtn" data-act="nav" data-v="notify" title="'+t("notify")+'">🔔'+(unread()?'<span class="dot">'+unread()+"</span>":"")+"</button>":"")+
- '<button class="icbtn" data-act="toggleSound" title="'+t("sound")+'">'+(Z.sound?"🔊":"")+'</button>'+
+ '<button class="icbtn" data-act="toggleSound" title="'+t("sound")+'" aria-pressed="'+(Z.sound?"true":"false")+'">'+(Z.sound?"🔊":"🔇")+'</button>'+
  '<button class="icbtn" data-act="toggleTheme">'+(Z.theme==="light"?"🌙":"☀️")+'</button>'+
  '<button class="icbtn" data-act="toggleLang">'+t("lang")+'</button>'+
  (s?'<button class="icbtn" data-act="menu" title="'+t("menu")+'">☰</button>':"");}
@@ -559,7 +561,7 @@ A.vaultOpen=async()=>{try{await unlock($("vPass").value);toast("🔓");Z.stack=[
 A.sel=el=>{Z.sel[el.dataset.id]=el.checked;render();};
 A.bulkClear=()=>{Z.sel={};render();};
 A.bulkArchive=()=>{if(!guard("patient.archive"))return;pushUndo(t("archived"));Object.keys(Z.sel).forEach(id=>{if(Z.sel[id]){const p=pat(id);if(p)p.archived=true;}});save();Z.sel={};toast(t("archived"),t("undo"));render();};
-A.bulkDelete=()=>{if(!guard("patient.delete"))return;if(!confirm(t("delete")+"?"))return;pushUndo(t("deleted"));Object.keys(Z.sel).forEach(id=>{if(Z.sel[id]){Z.db.patients=Z.db.patients.filter(x=>x.id!==id);["screenings","notes","appointments","mood","reminders"].forEach(k=>Z.db[k]=Z.db[k].filter(x=>x.patientId!==id));}});save();Z.sel={};toast("🗑",t("undo"));render();};
+A.bulkDelete=()=>{if(!guard("patient.delete"))return;if(!confirm(t("delete")+"?"))return;pushUndo(t("deleted"));const ids=Object.keys(Z.sel).filter(id=>Z.sel[id]);ids.forEach(id=>{Z.db.patients=Z.db.patients.filter(x=>x.id!==id);["screenings","notes","appointments","mood","reminders"].forEach(k=>Z.db[k]=Z.db[k].filter(x=>x.patientId!==id));});ids.forEach(id=>delete Z.sel[id]);save();toast("🗑",t("undo"));render();};
 A.bulkExport=()=>{if(!guard("patient.view"))return;const rows=Object.keys(Z.sel).filter(id=>Z.sel[id]).map(id=>{const p=pat(id);return p?[p.name,p.age,p.city,p.consent?1:0].map(csvCell).join(","):"";});const a=document.createElement("a");a.href=URL.createObjectURL(new Blob(["name,age,city,consent\n"+rows.join("\n")],{type:"text/csv"}));a.download="zihin-selection.csv";a.click();};
 A.saveView=()=>{const n=prompt(t("viewName"));if(!n)return;Z.db.savedViews.push({id:uid("v"),name:n,q:Z.q,filter:Z.filter,sort:Z.sort});save();toast(t("saved"));render();};
 A.applyView=el=>{const v=Z.db.savedViews.find(x=>x.id===el.value);if(!v)return;Z.q=v.q;Z.filter=v.filter;Z.sort=v.sort;render();};
@@ -571,7 +573,7 @@ A.savePat=()=>{const n=$("fName").value.trim();if(!n)return;const c=$("fConsent"
 A.editPat=el=>{if(!guard("patient.edit"))return;const p=pat(el.dataset.id);modal('<h3>'+t("edit")+'</h3><label class="f">'+t("name")+'</label><input id="eName" value="'+esc(p.name)+'"><label class="f">'+t("age")+'</label><input id="eAge" type="number" value="'+p.age+'"><label class="f">'+t("city")+'</label><input id="eCity" value="'+esc(p.city||"")+'"><label class="f">'+t("phone")+'</label><input id="ePhone" value="'+esc(p.phone||"")+'"><label style="display:flex;gap:8px;font-size:12px;margin-top:10px"><input type="checkbox" id="eConsent" style="width:auto" '+(p.consent?"checked":"")+'> KVKK</label><button class="btn" style="margin-top:12px" data-act="saveEdit" data-id="'+p.id+'">'+t("save")+"</button>");};
 A.saveEdit=el=>{const p=pat(el.dataset.id);p.name=$("eName").value.trim()||p.name;p.age=+$("eAge").value||p.age;p.city=$("eCity").value;p.phone=$("ePhone").value;const c=$("eConsent").checked;if(c&&!p.consent)p.consentAt=new Date().toISOString();p.consent=c;save();closeModal();toast(t("saved"));render();};
 A.archPat=el=>{if(!guard("patient.archive"))return;const p=pat(el.dataset.id);pushUndo(p.name);p.archived=!p.archived;save();toast(p.archived?t("archived"):t("restored"),t("undo"));render();};
-A.delPat=el=>{if(!guard("patient.delete"))return;const id=el.dataset.id;const p=pat(id);if(!confirm(t("delete")+" "+p.name+"?"))return;pushUndo(p.name);Z.db.patients=Z.db.patients.filter(x=>x.id!==id);["screenings","notes","appointments","mood","reminders"].forEach(k=>Z.db[k]=Z.db[k].filter(x=>x.patientId!==id));save();Z.drawer=null;toast("🗑 "+p.name,t("undo"));if(Z.view==="patient")back();else render();};
+A.delPat=el=>{if(!guard("patient.delete"))return;const id=el.dataset.id;const p=pat(id);if(!confirm(t("delete")+" "+p.name+"?"))return;pushUndo(p.name);Z.db.patients=Z.db.patients.filter(x=>x.id!==id);["screenings","notes","appointments","mood","reminders"].forEach(k=>Z.db[k]=Z.db[k].filter(x=>x.patientId!==id));delete Z.sel[id];save();Z.drawer=null;toast("🗑 "+p.name,t("undo"));if(Z.view==="patient")back();else render();};
 A.newScr=el=>{if(!guard("screening.create"))return;const p=pat(el.dataset.id);if(!p.consent){modal('<h3>🔐 '+t("consentT")+'</h3><p style="font-size:13px;color:var(--ink2);margin:8px 0">'+t("consentBody")+'</p><div class="row"><button class="btn gh" data-act="closeModal">'+t("consentDecline")+'</button><button class="btn" data-act="consentThen" data-id="'+p.id+'" data-type="'+el.dataset.type+'">'+t("consentAccept")+"</button></div>");return;}Z.draft={pid:el.dataset.id,type:el.dataset.type,answers:new Array(el.dataset.type==="phq9"?9:7).fill(null)};go("screen");};
 A.consentThen=el=>{const p=pat(el.dataset.id);p.consent=true;p.consentAt=new Date().toISOString();save();log("consent",p.name);closeModal();Z.draft={pid:el.dataset.id,type:el.dataset.type,answers:new Array(el.dataset.type==="phq9"?9:7).fill(null)};go("screen");};
 A.pScr=el=>{const pid=Z.session.patientId;const p=pat(pid);if(!p.consent){modal('<h3>🔐 '+t("consentT")+'</h3><p style="font-size:13px;color:var(--ink2);margin:8px 0">'+t("consentBody")+'</p><div class="row"><button class="btn gh" data-act="closeModal">'+t("consentDecline")+'</button><button class="btn" data-act="consentThenPat" data-type="'+el.dataset.type+'">'+t("consentAccept")+"</button></div>");return;}Z.draft={pid,type:el.dataset.type,answers:new Array(el.dataset.type==="phq9"?9:7).fill(null)};go("screen");};
@@ -596,43 +598,4 @@ A.aiToNote=el=>{if(!guard("note.create"))return;const txt=$("aiSum").value;Z.db.
 A.aiCopy=()=>{const ta=$("aiSum");ta.select();document.execCommand("copy");toast("⧉");};
 A.chatSend=()=>{const i=$("chatIn");const txt=i.value.trim();if(!txt)return;i.value="";Z.chat.push({me:true,t:txt});render();setTimeout(()=>{Z.chat.push({me:false,t:aiReply(txt)});render();},450);};
 A.moodPick=el=>{Z.mood=+el.dataset.v;render();};
-A.moodSave=()=>{if(!Z.mood)return;Z.db.mood.push({id:uid("m"),patientId:Z.session.patientId,date:daysAgo(0),mood:Z.mood,note:$("mNote").value});Z.mood=null;save();toast(t("saved"));render();};
-A.remAdd=()=>{const txt=$("rText").value.trim();if(!txt)return;Z.db.reminders.push({id:uid("r"),patientId:Z.session.patientId,text:txt,time:$("rTime").value||"09:00"});save();render();};
-A.remDel=el=>{Z.db.reminders=Z.db.reminders.filter(r=>r.id!==el.dataset.id);save();render();};
-A.brStart=()=>{const c=$("brCircle");if(!c||Z.br)return;const ph=[[t("in_"),4,1.25],[t("hold"),7,1.25],[t("out"),8,.8]];let i=0;(function step(){const p=ph[i%3];c.textContent=p[0];c.style.transform="scale("+p[2]+")";Z.br=setTimeout(()=>{i++;step();},p[1]*1000);})();};
-A.brStop=()=>{clearTimeout(Z.br);Z.br=null;const c=$("brCircle");if(c){c.textContent="—";c.style.transform="scale(1)";}};
-document.addEventListener("click",e=>{const a=e.target.closest("[data-act]");if(!a)return;const f=A[a.dataset.act];if(f)f(a,e);});
-document.addEventListener("change",e=>{const u=e.target.dataset.ui;if(u){if(u==="lock"){Z.lockMin=+e.target.value||5;return;}if(u==="sound"){Z.sound=e.target.checked;localStorage.setItem("z_sound",Z.sound?"1":"0");render();return;}Z[u]=e.target.value;render();return;}
- const av=e.target.closest("[data-act=applyView]");if(av){A.applyView(av);return;}
- const tr=e.target.closest("[data-act=tmRole]");if(tr){if(!(Z.session.role==="owner"||Z.session.role==="admin"))return;const x=Z.db.team.find(u=>u.id===tr.dataset.id);x.role=tr.value;save();render();}});
-$("modal").addEventListener("click",e=>{if(e.target.id==="modal")closeModal();});
-document.addEventListener("pointerdown",e=>{const b=e.target.closest(".btn,.icbtn,.opt");if(!b)return;const r=b.getBoundingClientRect();const s=document.createElement("span");s.className="ripple";const d=Math.max(r.width,r.height);s.style.width=s.style.height=d+"px";s.style.left=(e.clientX-r.left-d/2)+"px";s.style.top=(e.clientY-r.top-d/2)+"px";b.appendChild(s);setTimeout(()=>s.remove(),600);});
-let dragId=null;
-document.addEventListener("dragstart",e=>{const it=e.target.closest("[data-drag]");if(!it)return;dragId=it.dataset.drag;it.classList.add("dragging");e.dataTransfer.effectAllowed="move";});
-document.addEventListener("dragend",e=>{const it=e.target.closest("[data-drag]");if(it)it.classList.remove("dragging");document.querySelectorAll(".dragover").forEach(x=>x.classList.remove("dragover"));});
-document.addEventListener("dragover",e=>{const it=e.target.closest("[data-drag]");if(!it||!dragId)return;e.preventDefault();it.classList.add("dragover");});
-document.addEventListener("drop",e=>{const it=e.target.closest("[data-drag]");if(!it||!dragId)return;e.preventDefault();const ids=filteredPatients().map(p=>p.id);const from=ids.indexOf(dragId),to=ids.indexOf(it.dataset.drag);if(from<0||to<0)return;ids.splice(to,0,ids.splice(from,1)[0]);Z.db.patientOrder=ids;save();dragId=null;render();});
-let lastAct=Date.now();["click","keydown","touchstart"].forEach(ev=>document.addEventListener(ev,()=>lastAct=Date.now(),true));
-setInterval(()=>{if(!Z.locked&&Z.session&&Date.now()-lastAct>Z.lockMin*60000)lock();},10000);
-/* BOOT: demo = frictionless synthetic entry; prod = real passphrase gate. */
-(async()=>{
- await boot();
- if(mode()==="demo"){
-  const DEMO="zihin-demo-2026";
-  if(HAS_CRYPTO){
-   if(!localStorage.getItem("z_vault")){await createVault(DEMO);}
-   else{try{await unlock(DEMO);}catch(e){localStorage.removeItem("z_vault");localStorage.removeItem("z_salt");sessionStorage.removeItem("z_key");await createVault(DEMO);}}
-  }else{
-   if(!localStorage.getItem("z_vault_plain")){await createVault(DEMO);}
-   else{try{await unlock(DEMO);}catch(e){await createVault(DEMO);}}
-  }
-  Z.locked=false;
-  if(!Z.db)seed();
-  Z.view=Z.session?(Z.session.role==="pat"?"phome":"dash"):"gate";
- }
- render();
-})();
-</script>
-<script>if("serviceWorker" in navigator)navigator.serviceWorker.register("sw.js").catch(()=>{});</script>
-</body>
-</html>
+A.moodSave=()=>{if(!
